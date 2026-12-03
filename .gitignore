@@ -1,0 +1,12 @@
+# ---------- 备份 / 临时文件 ----------
+*.bak
+*.bak_*
+*.tmp
+*.genie
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------- 本地工具目录 ----------
+.workbuddy/
+.playwright-cli/
