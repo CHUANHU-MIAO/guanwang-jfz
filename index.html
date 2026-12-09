@@ -456,9 +456,23 @@
   .deals.rolling .deal-track{animation:dealRoll 11s linear infinite}
   @keyframes dealRoll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 
+  /* ===== 黑客帝国开场层 ===== */
+  #matrixGate{position:fixed;inset:0;z-index:99999;background:#000;cursor:pointer;overflow:hidden;transition:opacity .7s cubic-bezier(.4,0,.2,1)}
+  #matrixGate.leaving{opacity:0;pointer-events:none}
+  #matrixGate canvas{position:absolute;inset:0;display:block}
+  #matrixText{pointer-events:none}
+  #matrixGate:focus{outline:none}
+  body.gate-on{overflow:hidden}
+  @media (prefers-reduced-motion:reduce){#matrixGate{transition-duration:.15s}}
 </style>
 </head>
 <body>
+
+<div id="matrixGate" role="button" tabindex="0" aria-label="点击进入官网">
+  <canvas id="matrixRain"></canvas>
+  <canvas id="matrixText"></canvas>
+</div>
+<noscript><style>#matrixGate{display:none}</style></noscript>
 
 <div class="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
 <div class="progress-bar" id="progressBar"></div>
@@ -1128,6 +1142,117 @@
       if(card) card.classList.add('rolling');
     }
   })();
+</script>
+
+<!-- 黑客帝国开场：代码雨 → 点击任意处进入；10 秒无操作拼出"点击进入" -->
+<script>
+(function(){
+  var gate=document.getElementById('matrixGate');
+  if(!gate)return;
+  var cvs=document.getElementById('matrixRain'),ctx=cvs.getContext('2d');
+  var tvs=document.getElementById('matrixText'),tctx=tvs.getContext('2d');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var glyphs='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  var W=0,H=0,cols=0,fontSize=16,drops=[],speed=[],raf=0,entered=false,hintTimer=null;
+  var hint=false,hintStart=0,parts=[],hintCycle=0;
+
+  function resize(){
+    W=window.innerWidth;H=window.innerHeight;
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    [cvs,tvs].forEach(function(c){c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';});
+    ctx.setTransform(dpr,0,0,dpr,0,0);tctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    fontSize=W<620?14:16;cols=Math.ceil(W/fontSize);
+    drops=[];speed=[];
+    for(var i=0;i<cols;i++){
+      drops[i]=-Math.random()*40;
+      speed[i]=reduce?.35:(.45+Math.random()*.85);
+    }
+  }
+  resize();
+  window.addEventListener('resize',resize,{passive:true});
+  document.body.classList.add('gate-on');
+
+  function rnd(){return glyphs[(Math.random()*glyphs.length)|0];}
+  function drawRain(){
+    ctx.fillStyle='rgba(0,0,0,.085)';ctx.fillRect(0,0,W,H);
+    ctx.font=fontSize+'px ui-monospace,Menlo,Consolas,monospace';
+    ctx.textBaseline='top';
+    for(var i=0;i<cols;i++){
+      var y=drops[i]*fontSize;
+      if(y>-fontSize&&y<H+fontSize){
+        ctx.fillStyle=Math.random()>.93?'#C8FFD8':'#22C55E';
+        ctx.fillText(rnd(),i*fontSize,y);
+      }
+      drops[i]+=speed[i];
+      if(drops[i]*fontSize>H&&Math.random()>.975)drops[i]=-Math.random()*18;
+    }
+  }
+
+  function buildHint(){
+    var off=document.createElement('canvas');off.width=W;off.height=H;
+    var o=off.getContext('2d');
+    var fs=Math.max(36,Math.min(W/4.2,120));
+    o.font='900 '+fs+'px "PingFang SC","Microsoft YaHei",sans-serif';
+    o.textAlign='center';o.textBaseline='middle';o.fillStyle='#fff';
+    o.fillText('点击进入',W/2,H*.52);
+    var data=o.getImageData(0,0,W,H).data,step=W<620?3:4,pts=[];
+    for(var y=0;y<H;y+=step)for(var x=0;x<W;x+=step){
+      if(data[(y*W+x)*4+3]>100)pts.push({x:x,y:y});
+    }
+    var max=reduce?260:1100;
+    if(pts.length>max){var stride=pts.length/max,picked=[];for(var i=0;i<pts.length;i+=stride)picked.push(pts[i|0]);pts=picked;}
+    return pts;
+  }
+  function startHint(){
+    if(hint||entered)return;hint=true;
+    var pts=buildHint();
+    parts=pts.map(function(p,i){
+      return{sx:W/2+(Math.random()-.5)*W*.9,sy:H*.52+(Math.random()-.5)*H*.7,tx:p.x,ty:p.y,
+        delay:(p.x/W)*520+Math.random()*260,ch:rnd(),swap:4+((Math.random()*9)|0),f:(Math.random()*10)|0};
+    });
+    hintStart=performance.now();
+  }
+  function drawHint(now){
+    tctx.clearRect(0,0,W,H);
+    if(!hint)return;
+    var t=now-hintStart,tf=W<620?11:13;
+    tctx.font=tf+'px ui-monospace,Menlo,Consolas,monospace';
+    tctx.textAlign='center';tctx.textBaseline='middle';
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i],lp=(t-p.delay)/1100;
+      if(lp<0)continue;if(lp>1)lp=1;
+      var e=1-Math.pow(1-lp,3);
+      var x=p.sx+(p.tx-p.sx)*e,y=p.sy+(p.ty-p.sy)*e;
+      if((p.f++%p.swap)===0)p.ch=rnd();
+      tctx.fillStyle=lp<1?'rgba(150,255,180,'+(.3+.7*e)+')':'#D6FFE2';
+      tctx.fillText(p.ch,x,y);
+    }
+  }
+  function loop(now){
+    if(entered)return;
+    drawRain();drawHint(now);
+    raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  hintTimer=setTimeout(startHint,10000);
+
+  function enter(){
+    if(entered)return;entered=true;
+    clearTimeout(hintTimer);cancelAnimationFrame(raf);
+    gate.classList.add('leaving');
+    document.body.classList.remove('gate-on');
+    setTimeout(function(){
+      gate.style.display='none';
+      window.scrollTo(0,0);
+      window.dispatchEvent(new Event('resize'));
+    },reduce?160:720);
+  }
+  gate.addEventListener('click',enter);
+  gate.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();enter();}
+  });
+})();
 </script>
 </body>
 </html>
