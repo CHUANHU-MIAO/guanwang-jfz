@@ -2,11 +2,11 @@
  * 业务系统入口地址 —— 部署到云服务器后只改下面两行
  *
  * DEMO_URL_PMS   PMS 项目管理系统（5005 端口服务）
- * DEMO_URL       综合业务管理平台（8000 端口服务，经 nginx 反代）
+ * DEMO_URL       综合业务管理平台（8081 端口服务）
  *
  * 生产默认值（本仓库即为此服务器部署源，外网访客可直接使用）：
  *   PMS = http://121.43.152.108:5005/
- *   SYS = https://demo.jinfangzhuan.cn/   ← nginx 80/443 反代到 127.0.0.1:8000
+ *   SYS = http://121.43.152.108:8081/   ← 需阿里云安全组放行 8081
  *
  * 本地预览时把第二套改回本机 8000 端口即可；
  * 业务系统的部署脚本在 shenhui 仓库（deploy/install_ubuntu.sh），
@@ -17,4 +17,4 @@
  *       官网里所有 data-demo-link="pms" / ="workbench" 的按钮共用这两行。
  * ============================================================ */
 window.DEMO_URL_PMS = "http://121.43.152.108:5005/";
-window.DEMO_URL = "https://demo.jinfangzhuan.cn/";
+window.DEMO_URL = "http://121.43.152.108:8081/";
