@@ -84,7 +84,7 @@
     animation:shift 9s ease-in-out infinite;
   }
   @keyframes shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-  .hero p{margin-top:26px;font-size:16.5px;color:var(--text-2);max-width:560px}
+  .hero p{margin-top:26px;font-size:17px;color:#3C4048;font-weight:500;max-width:580px;line-height:1.9}
   .hero-btns{margin-top:36px;display:flex;flex-wrap:wrap;gap:15px}
   .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:9px;padding:15px 30px;border-radius:13px;font-size:15px;font-weight:700;transition:all .3s var(--ease)}
   .btn-primary{background:linear-gradient(135deg,#F3CE7E,#DDA83A);color:#16181C;box-shadow:0 10px 28px rgba(201,150,53,.34)}
@@ -318,7 +318,7 @@
 }
 
 /* ============ 动画 ============ */
-  .reveal{will-change:transform}
+  .reveal{will-change:auto}
   .reveal.in{animation:riseIn .8s cubic-bezier(.22,.61,.36,1) both;animation-delay:var(--d,0s)}
   @keyframes riseIn{from{transform:translateY(22px)}to{transform:none}}
   @media (prefers-reduced-motion:reduce){
